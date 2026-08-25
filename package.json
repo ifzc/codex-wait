@@ -1,0 +1,41 @@
+{
+  "name": "codex-wait",
+  "version": "0.1.0",
+  "description": "按自然日统计 Codex 本地任务等待时间",
+  "type": "module",
+  "bin": {
+    "codex-wait": "bin/codex-wait.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "codex",
+    "cli",
+    "analytics",
+    "productivity"
+  ],
+  "scripts": {
+    "start": "node ./bin/codex-wait.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ifzc/codex-wait.git"
+  },
+  "homepage": "https://github.com/ifzc/codex-wait#readme",
+  "bugs": {
+    "url": "https://github.com/ifzc/codex-wait/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

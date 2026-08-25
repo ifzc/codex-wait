@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+*.tgz
+npm-debug.log*
+.env
+.env.*
+.DS_Store
+Thumbs.db
+codex-wait.json
+codex-wait.csv

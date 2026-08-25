@@ -1,0 +1,4 @@
+{"timestamp":"2026-08-25T04:00:00.000Z","type":"session_meta","payload":{"id":"session-automation","originator":"Codex Desktop","thread_source":"automation"}}
+{"timestamp":"2026-08-25T04:00:00.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"turn-automation","started_at":1787630400}}
+{"timestamp":"2026-08-25T04:00:30.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000,"cached_input_tokens":800,"output_tokens":100,"reasoning_output_tokens":40,"total_tokens":1100},"last_token_usage":{"input_tokens":1000,"cached_input_tokens":800,"output_tokens":100,"reasoning_output_tokens":40,"total_tokens":1100}}}}
+{"timestamp":"2026-08-25T04:01:00.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"turn-automation","completed_at":1787630460,"duration_ms":60000,"time_to_first_token_ms":2500}}
