@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify version
+        shell: bash
+        run: |
+          package_version="$(node -p "require('./package.json').version")"
+          if [ "v${package_version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version v${package_version}."
+            exit 1
+          fi
+
+      - name: Test
+        run: npm test
+
+      - name: Pack
+        shell: bash
+        run: |
+          packed_file="$(npm pack --silent)"
+          mv "${packed_file}" codex-wait.tgz
+          sha256sum codex-wait.tgz > SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            codex-wait.tgz \
+            SHA256SUMS.txt \
+            --verify-tag \
+            --latest \
+            --title "codex-wait ${GITHUB_REF_NAME}" \
+            --notes "$(cat .github/RELEASE_NOTES.md)" \
+            --generate-notes

@@ -26,11 +26,20 @@ Token 是可选实验统计，归档会话的用量事件可能不完整，结�
 
 ## 安装
 
-发布到 npm 后可以执行：
+推荐直接安装 GitHub Release 中的最新版（需要 Node.js 18+）：
+
+```powershell
+npm install -g https://github.com/ifzc/codex-wait/releases/latest/download/codex-wait.tgz
+codex-wait --help
+```
+
+以后如果发布到 npm，也可以执行：
 
 ```powershell
 npm install -g codex-wait
 ```
+
+所有历史安装包和校验文件可在 [GitHub Releases](https://github.com/ifzc/codex-wait/releases) 下载。
 
 从源码安装时，在项目目录执行：
 
