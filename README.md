@@ -9,10 +9,10 @@
 - 默认排除 `thread_source=automation` 的 Codex 定时任务；使用 `--include-automations` 可计入。
 - 跨午夜任务会按指定时区切分到各自然日。
 - 默认不计入尚未完成的任务；传入 `--include-active` 后会计到命令运行时刻。
-- 启用 `--tokens` 时，进行中或中断任务已经产生的 Token 仍会计入；`--include-active` 只控制等待时长。
+- 启用 `--token` 时，进行中或中断任务已经产生的 Token 仍会计入；`--include-active` 只控制等待时长。
 - 只有未归档且最近 30 分钟仍有事件的未完成任务才判定为“进行中”；历史未闭合记录会被忽略。
 - 默认只解析任务边界和耗时字段；即使启用 Token，也不会读取或输出用户提示词、助手回复、工具输入输出。
-- Token 默认不解析、不显示。显式传入 `--tokens` 后，才会根据相邻 `token_count.total_token_usage` 累计快照的增量，按事件实际发生的自然日统计输入、缓存输入、输出、推理输出和总量；累计值缺失时才回退到 `last_token_usage`。
+- Token 默认不解析、不显示。显式传入 `--token` 后，才会根据相邻 `token_count.total_token_usage` 累计快照的增量，按事件实际发生的自然日统计输入、缓存输入、输出、推理输出和总量；累计值缺失时才回退到 `last_token_usage`。原有 `--tokens` 仍作为兼容别名可用。
 
 缓存输入 Token 是输入 Token 的子集，推理输出 Token 是输出 Token 的子集，不能把这些字段再次加到总量中。
 Token 是可选实验统计，归档会话的用量事件可能不完整，结果仅供参考。表格中百万级 Token 使用 `M`，达到一亿时同时显示两种单位，例如 `350.04M（3.50亿）`；启用 Token 后，JSON 和 CSV 保留原始整数。
@@ -58,7 +58,7 @@ codex-wait --today --include-active
 codex-wait --days 30
 
 # 可选显示 Token（归档历史可能不完整）
-codex-wait --days 30 --tokens
+codex-wait --days 30 --token
 
 # 包含 Codex 定时任务
 codex-wait --days 30 --include-automations

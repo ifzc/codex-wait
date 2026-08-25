@@ -103,6 +103,7 @@ export function parseArgs(argv) {
       case "--today":
         result.today = true;
         break;
+      case "--token":
       case "--tokens":
         result.tokens = true;
         break;
@@ -168,7 +169,7 @@ export const HELP_TEXT = `codex-wait 0.1.0
   --details               表格模式下列出逐任务明细
   --include-active        把尚未完成的任务统计到当前时刻
   --include-automations   把定时任务计入统计（默认排除）
-  --tokens                显示 Token 用量（归档历史可能不完整）
+  --token                 显示 Token 用量（归档历史可能不完整）
   --timezone <IANA 时区>  统计时区（默认系统时区）
   --codex-home <路径>     Codex 数据目录（默认 CODEX_HOME 或 ~/.codex）
 
@@ -179,7 +180,7 @@ export const HELP_TEXT = `codex-wait 0.1.0
 示例:
   codex-wait --today
   codex-wait --days 30
-  codex-wait --days 30 --tokens
+  codex-wait --days 30 --token
   codex-wait --days 30 --include-automations
   codex-wait --since 2026-08-01 --until 2026-08-31 --csv
   codex-wait --all --json > codex-wait.json

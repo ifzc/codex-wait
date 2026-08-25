@@ -20,7 +20,7 @@ test("解析日期、格式和进行中选项", () => {
     "--json",
     "--include-active",
     "--include-automations",
-    "--tokens",
+    "--token",
   ]);
   assert.equal(options.since, "2026-08-01");
   assert.equal(options.until, "2026-08-25");
@@ -28,6 +28,10 @@ test("解析日期、格式和进行中选项", () => {
   assert.equal(options.includeActive, true);
   assert.equal(options.includeAutomations, true);
   assert.equal(options.tokens, true);
+});
+
+test("兼容 --tokens 别名", () => {
+  assert.equal(parseArgs(["--tokens"]).tokens, true);
 });
 
 test("拒绝无效日期和互斥范围", () => {

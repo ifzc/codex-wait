@@ -163,6 +163,9 @@ export function formatTable(report, includeDetails = false) {
   if (report.summary.incompleteExcluded > 0) {
     lines.push(`已忽略 ${report.summary.incompleteExcluded} 个没有完成事件的历史中断任务。`);
   }
+  if (!report.tokensEnabled) {
+    lines.push("Token 用量默认隐藏；使用 --token 可显示（归档历史可能不完整）。");
+  }
 
   if (includeDetails && report.details.length > 0) {
     lines.push("", "任务明细");
