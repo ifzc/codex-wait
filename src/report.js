@@ -142,6 +142,7 @@ function splitInterval(startMs, endMs, timeZone, visit) {
 
 export function buildReport(turns, options, nowMs = Date.now()) {
   const range = resolveRange(options, nowMs);
+  const tokensEnabled = Boolean(options.tokens);
   const days = new Map();
   const includedTurns = new Set();
   const clippedDurations = [];
@@ -157,9 +158,11 @@ export function buildReport(turns, options, nowMs = Date.now()) {
   };
 
   for (const turn of turns) {
-    const tokenEventsInRange = (turn.tokenEvents ?? []).filter(
-      (event) => event.timestampMs >= range.startMs && event.timestampMs < range.endMs,
-    );
+    const tokenEventsInRange = tokensEnabled
+      ? (turn.tokenEvents ?? []).filter(
+          (event) => event.timestampMs >= range.startMs && event.timestampMs < range.endMs,
+        )
+      : [];
     const observedEndMs =
       turn.status === "completed"
         ? turn.endMs
@@ -241,7 +244,7 @@ export function buildReport(turns, options, nowMs = Date.now()) {
       session: turn.session,
       start: new Date(turn.startMs).toISOString(),
       status: turn.status,
-      tokens: turnTokens,
+      ...(tokensEnabled ? { tokens: turnTokens } : {}),
       turnId: turn.turnId,
     });
   }
@@ -261,19 +264,26 @@ export function buildReport(turns, options, nowMs = Date.now()) {
         day.firstResponseCount === 0 ? null : day.firstResponseTotalMs / day.firstResponseCount,
       longestMs: day.longestMs,
       started: day.started,
-      tokens: { ...day.tokens },
+      ...(tokensEnabled ? { tokens: { ...day.tokens } } : {}),
       turns: day.turnIds.size,
       waitMs: day.waitMs,
     }));
 
   const totalWaitMs = serializedDays.reduce((sum, day) => sum + day.waitMs, 0);
   const totalTokens = createTokenUsage();
-  for (const day of serializedDays) addTokenUsage(totalTokens, day.tokens);
+  if (tokensEnabled) {
+    for (const day of serializedDays) addTokenUsage(totalTokens, day.tokens);
+  }
   return {
     days: serializedDays,
     definition: {
       automation: options.includeAutomations ? "包含定时任务" : "默认排除 thread_source=automation 的定时任务",
-      tokens: "按 token_count.total_token_usage 累计快照的增量归入事件发生的自然日；缓存输入是输入 Token 的子集",
+      ...(tokensEnabled
+        ? {
+            tokens:
+              "可选实验统计：按 token_count.total_token_usage 累计快照的增量归入事件发生的自然日；归档历史可能不完整",
+          }
+        : {}),
       wait: "task_started 到 task_complete 的墙钟时间；跨午夜按统计时区切分",
     },
     details: details.sort((left, right) => left.start.localeCompare(right.start)),
@@ -291,10 +301,11 @@ export function buildReport(turns, options, nowMs = Date.now()) {
       incompleteExcluded,
       longestMs: clippedDurations.length === 0 ? 0 : Math.max(...clippedDurations),
       p95Ms: percentile(clippedDurations, 0.95),
-      tokens: totalTokens,
+      ...(tokensEnabled ? { tokens: totalTokens } : {}),
       totalTurns: includedTurns.size,
       totalWaitMs,
     },
     timeZone: options.timeZone,
+    tokensEnabled,
   };
 }

@@ -51,6 +51,7 @@ const baseOptions = {
   since: "2026-08-24",
   timeZone: "Asia/Shanghai",
   today: false,
+  tokens: false,
   until: "2026-08-25",
 };
 
@@ -62,6 +63,8 @@ test("跨午夜等待时间按统计时区切分", () => {
   assert.equal(report.days[1].turns, 2);
   assert.equal(report.summary.totalWaitMs, 210000);
   assert.equal(report.summary.activeExcluded, 1);
+  assert.equal(report.tokensEnabled, false);
+  assert.equal("tokens" in report.summary, false);
 });
 
 test("可选择把进行中任务计到当前时刻", () => {
@@ -75,7 +78,7 @@ test("可选择把进行中任务计到当前时刻", () => {
   assert.equal(report.summary.totalTurns, 3);
 });
 
-test("默认排除定时任务，但仍统计已实际消耗的 Token", () => {
+test("启用 Token 时默认排除定时任务", () => {
   const automationTurn = {
     endMs: Date.parse("2026-08-25T04:01:00.000Z"),
     isAutomation: true,
@@ -90,7 +93,7 @@ test("默认排除定时任务，但仍统计已实际消耗的 Token", () => {
     turnId: "automation",
   };
   const nowMs = Date.parse("2026-08-25T05:00:00.000Z");
-  const report = buildReport([...turns, automationTurn], baseOptions, nowMs);
+  const report = buildReport([...turns, automationTurn], { ...baseOptions, tokens: true }, nowMs);
   assert.equal(report.summary.automationExcluded, 1);
   assert.equal(report.summary.totalWaitMs, 210000);
   assert.equal(report.summary.tokens.totalTokens, 410);
@@ -99,7 +102,7 @@ test("默认排除定时任务，但仍统计已实际消耗的 Token", () => {
 
   const included = buildReport(
     [...turns, automationTurn],
-    { ...baseOptions, includeAutomations: true },
+    { ...baseOptions, includeAutomations: true, tokens: true },
     nowMs,
   );
   assert.equal(included.summary.automationExcluded, 0);

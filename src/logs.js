@@ -164,7 +164,7 @@ function timestampFromLine(line) {
   return Number.isFinite(timestamp) ? timestamp : undefined;
 }
 
-async function parseFile(file, turns, diagnostics, nowMs, archived) {
+async function parseFile(file, turns, diagnostics, nowMs, archived, includeTokens) {
   const input = createReadStream(file, { encoding: "utf8" });
   const lines = createInterface({ input, crlfDelay: Infinity });
   let openTurnId;
@@ -183,7 +183,7 @@ async function parseFile(file, turns, diagnostics, nowMs, archived) {
         !line.includes("task_complete") &&
         !line.includes("task_aborted") &&
         !line.includes("turn_aborted") &&
-        !line.includes("token_count") &&
+        (!includeTokens || !line.includes("token_count")) &&
         !line.includes("session_meta")
       ) {
         continue;
@@ -256,6 +256,7 @@ export function resolveCodexHome(explicitPath, environment = process.env) {
 }
 
 export async function readCodexTurns(codexHome, options = {}) {
+  const includeTokens = options.includeTokens ?? false;
   const nowMs = options.nowMs ?? Date.now();
   const roots = [join(codexHome, "sessions"), join(codexHome, "archived_sessions")];
   const nested = await Promise.all(roots.map(walkJsonlFiles));
@@ -276,7 +277,7 @@ export async function readCodexTurns(codexHome, options = {}) {
   const turns = new Map();
 
   for (const file of files) {
-    await parseFile(file.path, turns, diagnostics, nowMs, file.archived);
+    await parseFile(file.path, turns, diagnostics, nowMs, file.archived, includeTokens);
   }
 
   return {

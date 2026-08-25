@@ -33,7 +33,10 @@ export async function main(argv, io = {}) {
 
   try {
     const codexHome = resolveCodexHome(options.codexHome, environment);
-    const { diagnostics, turns } = await readCodexTurns(codexHome, { nowMs });
+    const { diagnostics, turns } = await readCodexTurns(codexHome, {
+      includeTokens: options.tokens,
+      nowMs,
+    });
     const report = buildReport(turns, options, nowMs);
     report.source = {
       codexHome,

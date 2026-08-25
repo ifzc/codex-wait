@@ -58,11 +58,15 @@ export function formatCsv(report) {
     "average_ms",
     "longest_ms",
     "first_response_average_ms",
-    "input_tokens",
-    "cached_input_tokens",
-    "output_tokens",
-    "reasoning_output_tokens",
-    "total_tokens",
+    ...(report.tokensEnabled
+      ? [
+          "input_tokens",
+          "cached_input_tokens",
+          "output_tokens",
+          "reasoning_output_tokens",
+          "total_tokens",
+        ]
+      : []),
   ];
   const rows = report.days.map((day) => [
     day.date,
@@ -74,11 +78,15 @@ export function formatCsv(report) {
     Math.round(day.averageMs),
     Math.round(day.longestMs),
     day.firstResponseAverageMs === null ? "" : Math.round(day.firstResponseAverageMs),
-    day.tokens.inputTokens,
-    day.tokens.cachedInputTokens,
-    day.tokens.outputTokens,
-    day.tokens.reasoningOutputTokens,
-    day.tokens.totalTokens,
+    ...(report.tokensEnabled
+      ? [
+          day.tokens.inputTokens,
+          day.tokens.cachedInputTokens,
+          day.tokens.outputTokens,
+          day.tokens.reasoningOutputTokens,
+          day.tokens.totalTokens,
+        ]
+      : []),
   ]);
   return [fields, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
 }
@@ -111,36 +119,43 @@ export function formatTable(report, includeDetails = false) {
       rows,
     ),
   );
-  const tokenRows = report.days.map((day) => [
-    day.date,
-    formatTokens(day.tokens.inputTokens),
-    formatTokens(day.tokens.cachedInputTokens),
-    formatTokens(day.tokens.outputTokens),
-    formatTokens(day.tokens.reasoningOutputTokens),
-    formatTokens(day.tokens.totalTokens),
-  ]);
-  lines.push("", "Token 用量（M=百万，1亿=100M）");
-  lines.push(table(["日期", "输入", "缓存输入", "输出", "推理输出", "总计"], tokenRows));
+  if (report.tokensEnabled) {
+    const tokenRows = report.days.map((day) => [
+      day.date,
+      formatTokens(day.tokens.inputTokens),
+      formatTokens(day.tokens.cachedInputTokens),
+      formatTokens(day.tokens.outputTokens),
+      formatTokens(day.tokens.reasoningOutputTokens),
+      formatTokens(day.tokens.totalTokens),
+    ]);
+    lines.push("", "Token 用量（可选实验统计；M=百万，1亿=100M）");
+    lines.push(table(["日期", "输入", "缓存输入", "输出", "推理输出", "总计"], tokenRows));
+  }
   lines.push("");
   lines.push(
     `合计 ${formatDuration(report.summary.totalWaitMs)} · ${report.summary.totalTurns} 轮 · ` +
       `平均 ${formatDuration(report.summary.averageMs)} · P95 ${formatDuration(report.summary.p95Ms)} · ` +
       `最长 ${formatDuration(report.summary.longestMs)}`,
   );
-  lines.push(
-    `Token 合计：输入 ${formatTokens(report.summary.tokens.inputTokens)} · ` +
-      `缓存输入 ${formatTokens(report.summary.tokens.cachedInputTokens)} · ` +
-      `输出 ${formatTokens(report.summary.tokens.outputTokens)} · ` +
-      `推理输出 ${formatTokens(report.summary.tokens.reasoningOutputTokens)} · ` +
-      `总计 ${formatTokens(report.summary.tokens.totalTokens)}`,
-  );
+  if (report.tokensEnabled) {
+    lines.push(
+      `Token 合计：输入 ${formatTokens(report.summary.tokens.inputTokens)} · ` +
+        `缓存输入 ${formatTokens(report.summary.tokens.cachedInputTokens)} · ` +
+        `输出 ${formatTokens(report.summary.tokens.outputTokens)} · ` +
+        `推理输出 ${formatTokens(report.summary.tokens.reasoningOutputTokens)} · ` +
+        `总计 ${formatTokens(report.summary.tokens.totalTokens)}`,
+    );
+    lines.push("注意：归档会话的 Token 事件可能不完整，此结果仅供参考。");
+  }
   if (report.summary.automationExcluded > 0) {
     lines.push(`默认已排除 ${report.summary.automationExcluded} 个定时任务；使用 --include-automations 可计入。`);
   }
   if (report.summary.activeExcluded > 0) {
     lines.push(
-      `另有 ${report.summary.activeExcluded} 个进行中任务的等待时长未计入；其已发生的 Token 已计入，` +
-        `使用 --include-active 可计入等待时长。`,
+      report.tokensEnabled
+        ? `另有 ${report.summary.activeExcluded} 个进行中任务的等待时长未计入；其已发生的 Token 已计入，` +
+            `使用 --include-active 可计入等待时长。`
+        : `另有 ${report.summary.activeExcluded} 个进行中任务未计入；使用 --include-active 可计到当前时刻。`,
     );
   } else if (report.summary.activeIncluded > 0) {
     lines.push(`已计入 ${report.summary.activeIncluded} 个进行中任务，结束时间按当前时刻计算。`);
@@ -156,11 +171,20 @@ export function formatTable(report, includeDetails = false) {
       turn.status === "active" ? "进行中" : "已完成",
       formatDuration(turn.includedMs),
       turn.firstResponseMs === null ? "-" : formatDuration(turn.firstResponseMs),
-      formatTokens(turn.tokens.totalTokens),
+      ...(report.tokensEnabled ? [formatTokens(turn.tokens.totalTokens)] : []),
       turn.isAutomation ? "定时任务" : "普通任务",
       turn.turnId,
     ]);
-    lines.push(table(["开始时间(UTC)", "状态", "计入时长", "首响", "Token", "类型", "Turn ID"], detailRows));
+    const headers = [
+      "开始时间(UTC)",
+      "状态",
+      "计入时长",
+      "首响",
+      ...(report.tokensEnabled ? ["Token"] : []),
+      "类型",
+      "Turn ID",
+    ];
+    lines.push(table(headers, detailRows));
   }
 
   return lines.join("\n");

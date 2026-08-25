@@ -10,6 +10,7 @@ const fixture = join(here, "fixtures", "codex-home");
 
 test("只解析任务边界，不读取消息正文", async () => {
   const { diagnostics, turns } = await readCodexTurns(fixture, {
+    includeTokens: true,
     nowMs: Date.parse("2026-08-25T03:01:00.000Z"),
   });
   assert.equal(diagnostics.filesScanned, 2);
